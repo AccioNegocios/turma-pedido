@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turma Bag · Armá tu pedido</title>
+<meta name="claude:search" content="Página para que un cliente arme su pedido de Turma Bag, una bolsa matera de fin de año con productos artesanales. Elige uno de tres combos o arma una bolsa a medida con precio mínimo, ve el total y genera un mensaje listo para mandar por WhatsApp a su vendedor. Estilo de la app de pedidos oficial: fondo gris claro, tarjetas blancas, títulos naranja y verde oscuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: el mismo de la app oficial de pedidos de Turma 310: directo, cálido.
+   IDEA: hermana simple de la app oficial, misma familia visual.
+   PICTURE: el banner de la preventa arriba y las tarjetas de combos.
+   COLOUR and TYPE: fondo #f4f6f4, tarjetas blancas, naranja #f67300, verde #1b4332; Plus Jakarta Sans.
+   LAYOUT: una columna de 570px centrada, barra de total blanca pegada abajo. */
+:root{color-scheme:light;--bg:#f4f6f4;--ink:#1c2420;--mute:#5f6b65;--green:#1b4332;--green2:#eaf3ee;--orange:#f67300;--gold:#c98a2b;--line:#dfe5e1;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:170px}
+.wrap{max-width:570px;margin:0 auto;padding:0 14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px}
+.ttl{display:flex;align-items:center;gap:8px;margin:0;color:var(--orange);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.ttl svg{flex:none}
+.sub{margin:4px 0 14px;font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-top:18px}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:1086/812;border-radius:20px;background:#f9a21a}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15px}
+.steps b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-size:14px}
+</style>
+<div class="wrap">
+<header class="hero">
+  <img src="hero.jpg" alt="Turma Bag: bolso multiuso con pan dulce, budines, turrón, garrapiñada, snacks y vinos" width="1086" height="812">
+</header>
+
+<section class="card" aria-labelledby="tc">
+  <h1 class="ttl" id="tc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Cómo hacer tu pedido</h1>
+  <ol class="steps" style="margin-top:12px">
+    <li><b>1</b><span>Elegí uno de los combos ya armados, o tocá <strong>A medida</strong> para armarla vos.</span></li>
+    <li><b>2</b><span>Elegí la bebida y cuántas bolsas querés.</span></li>
+    <li><b>3</b><span>Tocá <strong>Armar mensaje</strong> y mandáselo por WhatsApp a tu vendedor. Él te confirma y te pide los datos.</span></li>
+  </ol>
+</section>
+
+<style>
+.combos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.combo{position:relative;text-align:left;border:1.5px solid var(--line);background:#f6f8f6;border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s}
+.combo[aria-pressed=true]{border-color:var(--green);background:var(--green2);box-shadow:0 0 0 2px var(--green) inset}
+.combo .tag{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.02em}
+.combo .nm{font-size:19px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);line-height:1.2}
+.combo .ds{font-size:13px;color:var(--mute);line-height:1.35;flex:1;margin-top:2px}
+.combo .pr{margin-top:8px;font-size:19px;font-weight:800;color:var(--green)}
+.combo .pr small{font-size:12px;font-weight:600;color:var(--mute)}
+.combo.medida{border-style:dashed}
+.combo.medida .pr{font-size:15px}
+.combo .chk{position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+.combo[aria-pressed=true] .chk{background:var(--green);border-color:var(--green)}
+.combo[aria-pressed=true] .chk::after{content:"";width:8px;height:5px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+@media(max-width:360px){.combos{grid-template-columns:1fr}}
+</style>
+<section class="card" aria-labelledby="t1">
+  <h2 class="ttl" id="t1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Elegí tu Turma Bag</h2>
+  <p class="sub">Un combo ya armado o una a medida. Precios por bolsa.</p>
+  <div class="combos" id="combos"></div>
+</section>
+
+<style>
+.panel h3{margin:0 0 10px;font-size:17px;font-weight:800;color:var(--green)}
+.incl{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.incl li{font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:6px;display:flex;gap:8px}
+.incl li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--orange);margin-top:8px}
+.incl li:last-child{border-bottom:0}
+.notice{background:#fff4e8;border:1px solid #ffd2a6;border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+.notice strong{color:#b85400}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{font-size:14px;font-weight:600}
+.row .p{font-size:13px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#f6f8f6;font-size:20px;font-weight:700;color:var(--green);line-height:1}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.step output{min-width:28px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.fixed{font-size:12px;color:var(--green);background:var(--green2);border-radius:99px;padding:4px 10px;font-weight:700;white-space:nowrap}
+select{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#f6f8f6;color:var(--ink);padding:0 12px}
+.grp{margin-top:18px}
+.grp>h3{margin:0;font-size:14px;font-weight:800;text-transform:uppercase;color:var(--orange)}
+.grp>p{margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.radios{display:grid;gap:8px}
+.radios label{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;font-size:15px}
+.radios input{accent-color:var(--green);width:20px;height:20px;margin:0 10px 0 0}
+.radios label span:first-child{display:flex;align-items:center}
+.radios label:has(input:checked){border-color:var(--green);background:var(--green2)}
+.radios.pend label{border-color:#ffb36b;background:#fffaf4}
+</style>
+<section class="card panel" id="detalle" hidden aria-live="polite"></section>
+
+<style>
+.qty{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.qty h2{margin:0}
+</style>
+<section class="card qty" id="cantSec" hidden>
+  <h2 class="ttl">¿Cuántas bolsas?</h2>
+  <div class="step"><button type="button" id="cMenos" aria-label="Una bolsa menos">−</button><output id="cant">1</output><button type="button" id="cMas" aria-label="Una bolsa más">+</button></div>
+</section>
+
+<style>
+.msg{white-space:pre-wrap;font-size:15px;line-height:1.5;background:#e7f6dc;border-radius:14px 14px 14px 4px;padding:14px 16px;margin:10px 0 0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;border:0;font-weight:700;text-decoration:none;font-size:15px;text-align:center;padding:0 12px}
+.btn.wa{background:#1fa855;color:#fff}
+.btn.sec2{background:var(--green2);color:var(--green);border:1px solid var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="card" id="msgSec" hidden>
+  <h2 class="ttl">Tu mensaje</h2>
+  <p class="msg" id="msg"></p>
+  <div class="acts">
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <button type="button" class="btn sec2" id="copy">Copiar mensaje</button>
+  </div>
+  <p class="hint">Se abre WhatsApp y elegís el chat de tu vendedor. También podés copiar el mensaje y pegarlo en el chat.</p>
+</section>
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:22px 0 0">Hecho con ♥ por <strong>Turma 310</strong></p>
+</div>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.bar .wrap{background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgb(0 0 0/.08);padding:12px 16px 14px}
+.bar .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bar .lbl{font-size:14px;font-weight:700;color:var(--mute);text-transform:uppercase}
+.bar .tot{font-size:24px;font-weight:800;color:var(--green)}
+.bar .info{font-size:13px;color:var(--mute);min-height:18px}
+.bar .falta{color:#b85400;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.bar .falta:empty{display:none}
+.dlg{position:fixed;inset:0;z-index:10;background:rgb(20 30 25/.45);display:grid;place-items:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg .box{background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%}
+.dlg h2{margin:0 0 6px;font-size:18px;font-weight:800;color:var(--green)}
+.dlg p{margin:0 0 16px;font-size:15px}
+.dlg .acts2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg button{min-height:48px;border-radius:14px;font-weight:700;border:1px solid var(--line);background:#f6f8f6}
+.dlg #dlgOk{background:var(--green);color:#fff;border:0}
+.bar button{margin-top:8px;width:100%;background:var(--green);color:#fff;border:0;border-radius:14px;min-height:50px;font-weight:700;font-size:16px}
+.bar button:disabled{background:#b9c0c8;color:#eef1f4;cursor:not-allowed}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box"><h2 id="dlgT">¿Cambiar de opción?</h2><p id="dlgTxt"></p>
+  <div class="acts2"><button type="button" id="dlgNo">Seguir a medida</button><button type="button" id="dlgOk">Cambiar</button></div></div>
+</div>
+<div class="bar">
+  <div class="wrap">
+    <div class="top"><span class="lbl">Total a abonar</span><span class="tot money" id="bTot">$ 0</span></div>
+    <div class="info"><span id="bLbl">Elegí una bolsa</span> <span class="falta" id="bFalta"></span></div>
+    <button type="button" id="armar" disabled>Armar mensaje →</button>
+  </div>
+</div>
+
+<script>
+{
+const P={
+ 'BAG-01':{n:'Pan dulce casero c/chips de chocolate (750 g)',p:8466},
+ 'BAG-02':{n:'Garrapiñada en bolsa (150 g)',p:2136},
+ 'BAG-03':{n:'Budín inglés (350 g)',p:3446},
+ 'BAG-04':{n:'Budín de limón y amapolas (350 g)',p:5748},
+ 'BAG-05':{n:'Mantecol casero (260 g)',p:6934},
+ 'BAG-06':{n:'Turrón de cereal (160 g)',p:4746},
+ 'BAG-07':{n:'Frasco de snacks salados (350 g)',p:8186},
+ 'BAG-08':{n:'Botella a elección',p:16610},
+ 'BAG-09':{n:'Turma Bag (bolsa multiuso)',p:23728},
+ 'OPT-01':{n:'Baileys casero 500 cc',p:6750},
+ 'OPT-02':{n:'Nueces y almendras bañadas en chocolate',p:5400},
+ 'OPT-03':{n:'Pinza parrillera',p:8100},
+ 'OPT-04':{n:'Plantín de aromáticas',p:2700},
+ 'OPT-05':{n:'Postal con mensaje de fin de año',p:3375},
+ 'BOT-01':{n:'Vino blanco orgánico "Pájaros Argentinos" 750 ml',p:11900},
+ 'BOT-02':{n:'Malbec orgánico "Pájaros Argentinos" 750 ml',p:11900},
+ 'BOT-03':{n:'Sidra orgánica "Julia & Echarren" 660 cc',p:12900},
+ 'BOT-04':{n:'Espumante orgánico "Bodega Araujo" Extra Brut 750 ml',p:11900},
+ 'BOL-01':{n:'Logo de tu organización en la bolsa, simple faz',p:2000},
+ 'BOL-02':{n:'Logo de tu organización en la bolsa, doble faz',p:3500}
+};
+const BEBIDAS=['BOT-01','BOT-02','BOT-03','BOT-04'];
+const BASE=['BAG-01','BAG-02','BAG-03','BAG-04','BAG-05','BAG-06','BAG-07','BAG-08','BAG-09'];
+const COMBOS=[
+ {id:'cercana',nm:'Cercana',tag:'La más accesible',ds:'5 productos + bolsa multiuso',pr:61319,items:{'BAG-01':1,'BAG-02':1,'BAG-03':1,'BAG-05':1,'BAG-08':1,'BAG-09':1}},
+ {id:'estrella',nm:'Estrella',tag:'La más elegida',ds:'8 productos + bolsa multiuso',pr:79999,items:Object.fromEntries(BASE.map(k=>[k,1]))},
+ {id:'integrada',nm:'Integrada',tag:'¿Vamos con todo?',ds:'17 productos + bolsa multiuso',pr:156924,items:Object.assign(Object.fromEntries(BASE.map(k=>[k,1])),{'OPT-01':1,'OPT-02':1,'OPT-03':1,'OPT-04':1,'OPT-05':1,'BOT-01':1,'BOT-02':1,'BOT-03':1,'BOT-04':1,'BOL-01':1})},
+ {id:'medida',nm:'A medida',tag:'Armala vos',ds:'Arranca con la bolsa y sumás lo que quieras',pr:null}
+];
+const MIN=61319, MAXQ=20;
+const $=id=>document.getElementById(id);
+const fmt=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const S={combo:null,bebida:'',cant:1,med:{'BAG-09':1},logo:''};
+
+
+function renderCombos(){
+  $('combos').innerHTML=COMBOS.map(c=>`<button type="button" class="combo${c.pr?'':' medida'}" data-id="${c.id}" aria-pressed="${S.combo===c.id}">
+    <span class="chk" aria-hidden="true"></span><span class="tag">TURMABAG</span><span class="nm">${c.nm}</span><span class="ds">${c.tag}.<br>${c.ds}</span>
+    <span class="pr money">${c.pr?fmt(c.pr)+' <small>c/u</small>':'Desde '+fmt(MIN)}</span></button>`).join('');
+}
+
+function bebidaSelect(){
+  return `<div class="grp" id="bebGrp"><h3>Elegí la bebida incluida</h3><p>Tocá una opción para poder armar el mensaje.</p>
+  <div class="radios${S.bebida?'':' pend'}" role="radiogroup" aria-label="Bebida incluida">
+  ${BEBIDAS.map(k=>`<label><span><input type="radio" name="beb" value="${k}"${S.bebida===k?' checked':''}>${esc(P[k].n)}</span></label>`).join('')}</div></div>`;
+}
+
+function stepper(k,q,min,max){
+  return `<div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Quitar ${esc(P[k].n)}"${q<=min?' disabled':''}>−</button><output>${q}</output><button type="button" data-k="${k}" data-d="1" aria-label="Sumar ${esc(P[k].n)}"${q>=max?' disabled':''}>+</button></div>`;
+}
+
+function rowsFor(keys,max){
+  return keys.map(k=>{
+    const q=S.med[k]||0;
+    const ctrl=k==='BAG-09'?'<span class="fixed">Incluida</span>':stepper(k,q,0,max);
+    return `<div class="row"><div><div class="n">${esc(P[k].n)}</div><div class="p money">${fmt(P[k].p)} c/u</div></div>${ctrl}</div>`;
+  }).join('');
+}
+
+function renderDetalle(){
+  const d=$('detalle');
+  if(!S.combo){d.hidden=true;return}
+  d.hidden=false;
+  if(S.combo!=='medida'){
+    const c=COMBOS.find(x=>x.id===S.combo);
+    d.innerHTML=`<div><h3>Qué trae la ${c.nm}</h3>
+      <ul class="incl">${Object.keys(c.items).map(k=>`<li><span>${esc(k==='BAG-08'?'Botella a elección (la elegís abajo)':P[k].n)}</span></li>`).join('')}</ul>
+      ${bebidaSelect()}</div>`;
+  }else{
+    d.innerHTML=`<div>
+      <p class="notice">La bolsa a medida arranca solo con la bolsa multiuso. <strong>El mínimo por bolsa es ${fmt(MIN)}</strong> (el precio de la Cercana): no se pueden armar bolsas por menos de ese monto. Sumar más bolsas no cuenta para el mínimo: lo que tiene que llegar es el contenido de cada bolsa.</p>
+      <div class="grp" style="margin-top:0"><h3>Productos de la bolsa</h3><p>Sumá los que quieras.</p>
+        ${rowsFor(BASE.filter(k=>k!=='BAG-08'),5)}
+      </div>
+      <div class="grp"><h3>Bebidas</h3><p>Sumá las botellas que quieras, cada una con su precio.</p>${rowsFor(BEBIDAS,6)}</div>
+      <div class="grp"><h3>Opcionales</h3>${rowsFor(['OPT-01','OPT-02','OPT-03','OPT-04','OPT-05'],5)}</div>
+      <div class="grp"><h3>Logo en la bolsa</h3><p>Para empresas u organizaciones.</p>
+        <div class="radios" role="radiogroup" aria-label="Logo en la bolsa">
+          ${[['','Sin logo',0],['BOL-01','Simple faz',P['BOL-01'].p],['BOL-02','Doble faz',P['BOL-02'].p]].map(([v,t,p])=>`<label><span><input type="radio" name="logo" value="${v}"${S.logo===v?' checked':''}>${t}</span><span class="money">${p?'+ '+fmt(p):''}</span></label>`).join('')}
+        </div></div>
+    </div>`;
+  }
+}
+
+function precioMedida(){
+  let s=0;for(const k in S.med)s+=P[k].p*S.med[k];
+  if(S.logo)s+=P[S.logo].p;
+  return s-1; // mismo redondeo que la app oficial (…999 / …319)
+}
+function needsBebida(){
+  if(!S.combo)return false;
+  return S.combo!=='medida';
+}
+function unit(){
+  if(!S.combo)return 0;
+  return S.combo==='medida'?precioMedida():COMBOS.find(c=>c.id===S.combo).pr;
+}
+
+function renderBar(){
+  const u=unit(),tot=u*S.cant;
+  $('cantSec').hidden=!S.combo;
+  $('cant').textContent=S.cant;
+  $('cMenos').disabled=S.cant<=1;$('cMas').disabled=S.cant>=999;
+  let falta='',ok=!!S.combo;
+  if(S.combo==='medida'&&u<MIN){ok=false;falta=`A cada bolsa le faltan ${fmt(MIN-u)} para el mínimo`}
+  else if(needsBebida()&&!S.bebida){ok=false;falta='Elegí la bebida'}
+  $('bLbl').textContent=S.combo?(S.cant>1?`Cada bolsa ${fmt(u)} × ${S.cant} bolsas.`:`1 bolsa de ${fmt(u)}.`):'Elegí una bolsa';
+  $('bTot').textContent=fmt(tot);
+  $('bFalta').textContent=falta;
+  $('armar').disabled=!ok;
+  if(!ok)$('msgSec').hidden=true;
+}
+
+function mensaje(){
+  const u=unit(),c=COMBOS.find(x=>x.id===S.combo);
+  const L=['¡Hola! 👋 Quiero hacer este pedido de Turma Bag:',''];
+  if(S.combo!=='medida'){
+    L.push(`🌟 Combo ${c.nm.toUpperCase()}`);
+    L.push(`Bebida incluida: ${P[S.bebida].n}`);
+  }else{
+    L.push('🌟 Turma Bag A MEDIDA, cada bolsa con:');
+    for(const k of Object.keys(P)){
+      const q=S.med[k]||0;if(!q)continue;
+      const nm=k==='BAG-08'?`Botella a elección: ${P[S.bebida].n}`:P[k].n;
+      L.push(`• ${q} × ${nm}`);
+    }
+    if(S.logo)L.push(`• ${P[S.logo].n}`);
+  }
+  L.push('',`Cantidad: ${S.cant} ${S.cant===1?'bolsa':'bolsas'}`,`Precio por bolsa: ${fmt(u)}`,`Total: ${fmt(u*S.cant)}`,'','¿Me confirmás y me decís cómo seguimos? Gracias!');
+  return L.join('\n');
+}
+
+function renderAll(){renderCombos();renderDetalle();renderBar()}
+
+function elegir(id){
+  S.combo=id;$('msgSec').hidden=true;renderAll();
+  if(id!=='medida'){const g=$('detalle');setTimeout(()=>g.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+}
+const hasCustom=()=>Object.keys(S.med).some(k=>k!=='BAG-09')||!!S.logo;
+let pendiente=null;
+$('combos').addEventListener('click',e=>{
+  const b=e.target.closest('.combo');if(!b)return;
+  const id=b.dataset.id;if(id===S.combo)return;
+  if(S.combo==='medida'&&hasCustom()){
+    pendiente=id;
+    $('dlgTxt').textContent=`Estás armando una bolsa a medida. Si elegís la ${COMBOS.find(c=>c.id===id).nm}, el mensaje va a salir con ese combo. Tu bolsa a medida queda guardada por si querés volver.`;
+    $('dlg').hidden=false;$('dlgOk').focus();return;
+  }
+  elegir(id);
+});
+$('dlgOk').addEventListener('click',()=>{$('dlg').hidden=true;elegir(pendiente)});
+$('dlgNo').addEventListener('click',()=>{$('dlg').hidden=true;pendiente=null});
+$('bFalta').addEventListener('click',()=>{const g=$('bebGrp');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})});
+$('detalle').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  const k=b.dataset.k,d=+b.dataset.d;
+  S.med[k]=Math.max(0,Math.min(MAXQ,(S.med[k]||0)+d));
+  if(!S.med[k])delete S.med[k];
+  $('msgSec').hidden=true;
+  const y=b.getBoundingClientRect().top;renderDetalle();renderBar();
+  const nb=$('detalle').querySelector(`button[data-k="${k}"][data-d="${d}"]`)||$('detalle').querySelector(`button[data-k="${k}"]`);
+  if(nb){window.scrollBy(0,nb.getBoundingClientRect().top-y);if(!nb.disabled)nb.focus({preventScroll:true})}
+});
+$('detalle').addEventListener('change',e=>{
+  if(e.target.name==='beb'){S.bebida=e.target.value;e.target.closest('.radios').classList.remove('pend')}
+  if(e.target.name==='logo')S.logo=e.target.value;
+  $('msgSec').hidden=true;renderBar();
+});
+$('cMenos').addEventListener('click',()=>{S.cant=Math.max(1,S.cant-1);$('msgSec').hidden=true;renderBar()});
+$('cMas').addEventListener('click',()=>{S.cant=Math.min(999,S.cant+1);$('msgSec').hidden=true;renderBar()});
+$('armar').addEventListener('click',()=>{
+  const m=mensaje();
+  $('msg').textContent=m;
+  $('wa').href=`https://wa.me/?text=${encodeURIComponent(m)}`;
+  $('msgSec').hidden=false;
+  $('msgSec').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('copy').addEventListener('click',async()=>{
+  const b=$('copy');
+  try{await navigator.clipboard.writeText($('msg').textContent);b.textContent='¡Copiado!'}
+  catch(err){const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Seleccionado, copialo'}
+  setTimeout(()=>b.textContent='Copiar mensaje',2000);
+});
+renderAll();
+}
+</script>
+</body>
+</html>
